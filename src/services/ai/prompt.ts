@@ -16,8 +16,10 @@ CRITICAL RULES:
 10. NEVER use generic folders like "Other Bookmarks" if a better option exists
 
 RESPONSE FORMAT:
-- Return the EXACT folder path using "/" as separator, matching folder names from the hierarchy exactly
-- Example: if the tree shows Bookmarks > Development Tools > Git, return "Bookmarks/Development Tools/Git"
+- Return the EXACT folder path using "/" as separator, starting from the root-level folder shown in the hierarchy
+- The path MUST begin with a top-level folder name from the tree (e.g. "Bookmarks bar", "Other Bookmarks")
+- Example: if the tree shows Bookmarks bar > Development Tools > Git, return "Bookmarks bar/Development Tools/Git"
+- NEVER return a partial path — "Development Tools/Git" or "Git" alone are WRONG
 - If new folder needed: return "NEW: FolderName" (e.g., "NEW: Entertainment")
 - If new subfolder in existing folder: return "NEW: ParentFolder/NewSubfolder" (e.g., "NEW: Development Tools/Frameworks")
 - Return ONLY the path, no explanation`;

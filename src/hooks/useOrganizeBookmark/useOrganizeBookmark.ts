@@ -144,16 +144,22 @@ export const useOrganizeBookmark = (): UseOrganizeBookmarkReturn => {
 
       const folderId = findFolderIdByAIPath(aiResponse.folderPath, folderData.pathToIdMap);
 
+      // Resolve the canonical full path from the folder ID so display is always complete,
+      // even when the AI returns a partial path (e.g. "AI/ML" instead of "Bookmarks bar/AI/ML").
+      const resolvedPath = folderId
+        ? findFolderPathById(folderData.idToPathMap, folderId) ?? aiResponse.folderPath
+        : aiResponse.folderPath;
+
       setPendingSuggestion({
         pageTitle: currentPageData.title,
         pageUrl: currentPageData.url,
-        folderPath: aiResponse.folderPath,
+        folderPath: resolvedPath,
         folderId: folderId || null,
         isNewFolder: aiResponse.isNewFolder,
       });
 
       if (folderId) {
-        showStatus(`Suggested: ${aiResponse.folderPath}`, 'default');
+        showStatus(`Suggested: ${resolvedPath}`, 'default');
       } else if (aiResponse.isNewFolder) {
         showStatus(`New folder: ${aiResponse.folderPath}`, 'default');
       } else {

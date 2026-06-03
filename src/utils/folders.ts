@@ -120,6 +120,7 @@ export const findFolderPathById = (idToPathMap: Record<string, string>, folderId
 
 // AI returns unescaped paths (e.g. "DNS/DOMAIN") but pathToIdMap keys use escaped paths ("DNS\/DOMAIN")
 export const findFolderIdByAIPath = (aiPath: string, pathToIdMap: FolderPathMap): string | undefined => {
+  // 1. Exact match (escaped or unescaped)
   if (pathToIdMap[aiPath]) return pathToIdMap[aiPath];
 
   for (const [escapedPath, folderId] of Object.entries(pathToIdMap)) {
@@ -127,7 +128,26 @@ export const findFolderIdByAIPath = (aiPath: string, pathToIdMap: FolderPathMap)
     if (unescapedPath === aiPath) return folderId;
   }
 
-  return undefined;
+  // 2. Suffix match — AI sometimes omits the root container (e.g. "AI/ML" instead of "Bookmarks bar/AI/ML")
+  //    Prefer the longest (most specific) matching path to avoid ambiguity.
+  const aiSegments = splitFolderPath(aiPath);
+  if (aiSegments.length === 0) return undefined;
+
+  let bestMatch: { id: string; segmentCount: number } | null = null;
+
+  for (const [escapedPath, folderId] of Object.entries(pathToIdMap)) {
+    const unescapedSegments = splitFolderPath(escapedPath);
+    if (unescapedSegments.length < aiSegments.length) continue;
+
+    const tail = unescapedSegments.slice(-aiSegments.length);
+    if (tail.join('/') === aiPath) {
+      if (!bestMatch || unescapedSegments.length > bestMatch.segmentCount) {
+        bestMatch = { id: folderId, segmentCount: unescapedSegments.length };
+      }
+    }
+  }
+
+  return bestMatch?.id ?? undefined;
 };
 
 export const getFolderDataForAI = async (): Promise<FolderDataForAI> => {
